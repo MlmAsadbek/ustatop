@@ -19,7 +19,7 @@ intent = """<intent-filter>
                 <data android:scheme="ustatop" android:host="login-callback"/>
             </intent-filter>"""
 
-if "ustatop" not in s:
+if "login-callback" not in s:
     s, n = re.subn(
         r'(<activity[^>]*android:name="\.MainActivity"[^>]*>)',
         lambda m: m.group(1) + "\n            " + intent,
