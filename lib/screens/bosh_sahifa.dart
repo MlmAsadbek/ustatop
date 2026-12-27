@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Maket: Bosh sahifa (Asosiy tab). Ranglar va o'lchamlar maketdan olingan.
+/// Maket: Bosh sahifa (Asosiy tab). Kunduzgi va tungi ranglar maketdan olingan.
 class BoshSahifa extends StatefulWidget {
   const BoshSahifa({super.key});
 
@@ -9,10 +9,41 @@ class BoshSahifa extends StatefulWidget {
   State<BoshSahifa> createState() => _BoshSahifaState();
 }
 
-const _fon = Color(0xFFF3F5FA);
-const _matn = Color(0xFF0F1B3D);
-const _matnYumshoq = Color(0xFF3B4F8A);
-const _ikki = Color(0xFF2563EB);
+/// Mavzuga bog'liq ranglar (kunduzgi / tungi).
+class _P {
+  _P(bool tungi)
+      : fon = _c(tungi, const Color(0xFFF3F5FA), const Color(0xFF0B1220)),
+        oqKarta = _c(tungi, Colors.white, const Color(0xFF16213A)),
+        matn = _c(tungi, const Color(0xFF0F1B3D), const Color(0xFFE6EAF2)),
+        matnYumshoq = _c(tungi, const Color(0xFF3B4F8A), const Color(0xFFB7C6EA)),
+        matnKichik = _c(tungi, const Color(0xFF5B6678), const Color(0xFF9AA6B8)),
+        heroFon = const Color(0xFF0B1A3A),
+        platforma = _c(tungi, const Color(0xFFE6EDFD), const Color(0xFF1B2B4D)),
+        usta = _c(tungi, const Color(0xFFE6EEFD), const Color(0xFF1B2B4D)),
+        ish = _c(tungi, const Color(0xFFFDF1E1), const Color(0xFF3A2E1C)),
+        ishonch = _c(tungi, const Color(0xFFE3F3EA), const Color(0xFF17352B)),
+        rasmFon = _c(tungi, const Color(0xFFE3E6EB), const Color(0xFF22304A)),
+        tugma = _c(tungi, Colors.white, const Color(0xFF16213A)),
+        ikonka = _c(tungi, const Color(0xFF273449), const Color(0xFFE6EAF2)),
+        ikonkaFon = _c(tungi, Colors.white, const Color(0xFF16213A));
+
+  static Color _c(bool t, Color light, Color dark) => t ? dark : light;
+
+  final Color fon;
+  final Color oqKarta;
+  final Color matn;
+  final Color matnYumshoq;
+  final Color matnKichik;
+  final Color heroFon;
+  final Color platforma;
+  final Color usta;
+  final Color ish;
+  final Color ishonch;
+  final Color rasmFon;
+  final Color tugma;
+  final Color ikonka;
+  final Color ikonkaFon;
+}
 
 class _BoshSahifaState extends State<BoshSahifa> {
   late final Future<List<Map<String, dynamic>>> _ishlar = _yuklash();
@@ -35,39 +66,42 @@ class _BoshSahifaState extends State<BoshSahifa> {
 
   @override
   Widget build(BuildContext context) {
+    final tungi = Theme.of(context).brightness == Brightness.dark;
+    final p = _P(tungi);
+    final ukk = tungi ? const Color(0xFF4C8DFF) : const Color(0xFF2563EB);
+
     return Container(
-      color: _fon,
+      color: p.fon,
       child: SafeArea(
         bottom: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            // Header: menyu tugmasi + USTATOP
             Row(
               children: [
                 Material(
-                  color: Colors.white,
+                  color: p.ikonkaFon,
                   shape: const CircleBorder(),
                   child: InkWell(
                     customBorder: const CircleBorder(),
-                    onTap: () => _tezOrada(context),
-                    child: const SizedBox(
+                    onTap: () => Scaffold.of(context).openDrawer(),
+                    child: SizedBox(
                       width: 48,
                       height: 48,
-                      child: Icon(Icons.menu, color: Color(0xFF273449)),
+                      child: Icon(Icons.menu, color: p.ikonka),
                     ),
                   ),
                 ),
                 const SizedBox(width: 14),
-                const Text('USTATOP', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: _matn)),
+                Text('USTATOP',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: p.matn)),
               ],
             ),
             const SizedBox(height: 16),
 
-            // Asosiy oq karta: hero + tagline + kategoriyalar + ishonch
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28)),
+              decoration: BoxDecoration(color: p.oqKarta, borderRadius: BorderRadius.circular(28)),
               child: Column(
                 children: [
                   ClipRRect(
@@ -76,13 +110,33 @@ class _BoshSahifaState extends State<BoshSahifa> {
                       height: 170,
                       width: double.infinity,
                       child: ColoredBox(
-                        color: const Color(0xFF0B1A3A),
+                        color: p.heroFon,
                         child: Image.asset('assets/images/logo.png', fit: BoxFit.cover),
                       ),
                     ),
                   ),
                   const SizedBox(height: 14),
-                  _TaglineKarta(onTap: () => _tezOrada(context)),
+                  _Karta(
+                    fon: p.platforma,
+                    onTap: () => _tezOrada(context),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Yagona platforma',
+                                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: p.matn)),
+                              const SizedBox(height: 4),
+                              Text('Kasbiy profil · Ish topish · Ishchi topish · Ishonch',
+                                  style: TextStyle(fontSize: 13, color: p.matnYumshoq)),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_right, color: p.ikonka),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 14),
                   Row(
                     children: [
@@ -92,8 +146,11 @@ class _BoshSahifaState extends State<BoshSahifa> {
                           subtitle: 'Profil va portfolio',
                           image: 'assets/images/kask.png',
                           imageWidth: 96,
-                          color: const Color(0xFFE6EEFD),
-                          arrowColor: _ikki,
+                          fon: p.usta,
+                          matn: p.matn,
+                          matnYumshoq: p.matnYumshoq,
+                          tugma: p.tugma,
+                          strelka: ukk,
                           onTap: () => _tezOrada(context),
                         ),
                       ),
@@ -104,29 +161,53 @@ class _BoshSahifaState extends State<BoshSahifa> {
                           subtitle: 'Obyekt va buyurtmalar',
                           image: 'assets/images/emblema.png',
                           imageWidth: 104,
-                          color: const Color(0xFFFDF1E1),
-                          arrowColor: _matn,
+                          fon: p.ish,
+                          matn: p.matn,
+                          matnYumshoq: p.matnYumshoq,
+                          tugma: p.tugma,
+                          strelka: p.ikonka,
                           onTap: () => _tezOrada(context),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 18),
-                  const Icon(Icons.people_alt_outlined, color: _ikki, size: 34),
+                  Icon(Icons.people_alt_outlined, color: ukk, size: 34),
                   const SizedBox(height: 2),
-                  const Text(
-                    'O\'zaro ish va hamkorlik',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: _matn),
-                  ),
+                  Text('O\'zaro ish va hamkorlik',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: p.matn)),
                   const SizedBox(height: 14),
-                  _IshonchKarta(onTap: () => _tezOrada(context)),
+                  _Karta(
+                    fon: p.ishonch,
+                    onTap: () => _tezOrada(context),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.verified_user, color: Color(0xFF16A36A), size: 44),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Ikki tomonlama ishonch tizimi',
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: p.matn)),
+                              const SizedBox(height: 4),
+                              Text('Tasdiqlangan ishlar · Reyting · Sharhlar',
+                                  style: TextStyle(fontSize: 13, color: p.matnYumshoq)),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_right, color: p.ikonka),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
 
-            const Padding(
-              padding: EdgeInsets.fromLTRB(4, 20, 4, 10),
-              child: Text('Yangi ishlar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _matn)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 20, 4, 10),
+              child: Text('Yangi ishlar',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: p.matn)),
             ),
 
             FutureBuilder<List<Map<String, dynamic>>>(
@@ -141,17 +222,18 @@ class _BoshSahifaState extends State<BoshSahifa> {
                 if (snap.hasError) {
                   return Padding(
                     padding: const EdgeInsets.all(8),
-                    child: Text('Yuklab bo\'lmadi: ${snap.error}', style: const TextStyle(color: Colors.redAccent)),
+                    child: Text('Yuklab bo\'lmadi: ${snap.error}',
+                        style: const TextStyle(color: Colors.redAccent)),
                   );
                 }
                 final ishlar = snap.data ?? [];
                 if (ishlar.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Text('Hozircha e\'lonlar yo\'q', style: TextStyle(color: _matnYumshoq)),
+                  return Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Text('Hozircha e\'lonlar yo\'q', style: TextStyle(color: p.matnKichik)),
                   );
                 }
-                return Column(children: [for (final i in ishlar) _IshKarta(ish: i)]);
+                return Column(children: [for (final i in ishlar) _IshKarta(ish: i, p: p)]);
               },
             ),
           ],
@@ -161,80 +243,22 @@ class _BoshSahifaState extends State<BoshSahifa> {
   }
 }
 
-class _TaglineKarta extends StatelessWidget {
-  const _TaglineKarta({required this.onTap});
+class _Karta extends StatelessWidget {
+  const _Karta({required this.fon, required this.onTap, required this.child});
 
+  final Color fon;
   final VoidCallback onTap;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFE6EDFD),
+      color: fon,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
-        child: const Padding(
-          padding: EdgeInsets.fromLTRB(18, 16, 14, 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Yagona platforma', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: _matn)),
-                    SizedBox(height: 4),
-                    Text(
-                      'Kasbiy profil · Ish topish · Ishchi topish · Ishonch',
-                      style: TextStyle(fontSize: 13, color: _matnYumshoq),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: Color(0xFF273449)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _IshonchKarta extends StatelessWidget {
-  const _IshonchKarta({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: const Color(0xFFE3F3EA),
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: const Padding(
-          padding: EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Icon(Icons.verified_user, color: Color(0xFF16A36A), size: 44),
-              SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Ikki tomonlama ishonch tizimi',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _matn)),
-                    SizedBox(height: 4),
-                    Text('Tasdiqlangan ishlar · Reyting · Sharhlar',
-                        style: TextStyle(fontSize: 13, color: Color(0xFF4B5B57))),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: Color(0xFF273449)),
-            ],
-          ),
-        ),
+        child: Padding(padding: const EdgeInsets.all(18), child: child),
       ),
     );
   }
@@ -246,8 +270,11 @@ class _KategoriyaKarta extends StatelessWidget {
     required this.subtitle,
     required this.image,
     required this.imageWidth,
-    required this.color,
-    required this.arrowColor,
+    required this.fon,
+    required this.matn,
+    required this.matnYumshoq,
+    required this.tugma,
+    required this.strelka,
     required this.onTap,
   });
 
@@ -255,14 +282,17 @@ class _KategoriyaKarta extends StatelessWidget {
   final String subtitle;
   final String image;
   final double imageWidth;
-  final Color color;
-  final Color arrowColor;
+  final Color fon;
+  final Color matn;
+  final Color matnYumshoq;
+  final Color tugma;
+  final Color strelka;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: color,
+      color: fon,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -275,17 +305,16 @@ class _KategoriyaKarta extends StatelessWidget {
               const SizedBox(height: 10),
               Text(title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _matn)),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: matn)),
               const SizedBox(height: 4),
               Text(subtitle,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 13, color: _matnYumshoq)),
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: matnYumshoq)),
               const SizedBox(height: 12),
               Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                child: Icon(Icons.arrow_forward, size: 18, color: arrowColor),
+                decoration: BoxDecoration(color: tugma, shape: BoxShape.circle),
+                child: Icon(Icons.arrow_forward, size: 18, color: strelka),
               ),
             ],
           ),
@@ -296,9 +325,10 @@ class _KategoriyaKarta extends StatelessWidget {
 }
 
 class _IshKarta extends StatelessWidget {
-  const _IshKarta({required this.ish});
+  const _IshKarta({required this.ish, required this.p});
 
   final Map<String, dynamic> ish;
+  final _P p;
 
   @override
   Widget build(BuildContext context) {
@@ -311,16 +341,16 @@ class _IshKarta extends StatelessWidget {
     ].join(' · ');
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: p.oqKarta, borderRadius: BorderRadius.circular(16)),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
             height: 140,
-            color: const Color(0xFFE3E6EB),
+            color: p.rasmFon,
             alignment: Alignment.center,
-            child: const Text('Rasm yoki video', style: TextStyle(color: Color(0xFF5B6678), fontSize: 14)),
+            child: Text('Rasm yoki video', style: TextStyle(color: p.matnKichik, fontSize: 14)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
@@ -328,9 +358,9 @@ class _IshKarta extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(ish['sarlavha'] as String,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _matn)),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: p.matn)),
                 const SizedBox(height: 4),
-                Text(detail, style: const TextStyle(fontSize: 13, color: Color(0xFF5B6678))),
+                Text(detail, style: TextStyle(fontSize: 13, color: p.matnKichik)),
               ],
             ),
           ),
