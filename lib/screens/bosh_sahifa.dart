@@ -144,8 +144,10 @@ class _BoshSahifaState extends State<BoshSahifa> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Row(
-                    children: [
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                       Expanded(
                         child: _KategoriyaKarta(
                           title: 'USTALAR',
@@ -163,7 +165,7 @@ class _BoshSahifaState extends State<BoshSahifa> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _KategoriyaKarta(
-                          title: 'ISH BERUVCHILAR',
+                          title: 'ISH\nBERUVCHILAR',
                           subtitle: 'Obyekt va buyurtmalar',
                           image: 'assets/images/emblema.png',
                           imageWidth: 104,
@@ -176,6 +178,7 @@ class _BoshSahifaState extends State<BoshSahifa> {
                         ),
                       ),
                     ],
+                    ),
                   ),
                   const SizedBox(height: 18),
                   Icon(Icons.people_alt_outlined, color: ukk, size: 34),
@@ -304,7 +307,7 @@ class _KategoriyaKarta extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 22, 12, 18),
+          padding: const EdgeInsets.fromLTRB(8, 22, 8, 18),
           child: Column(
             children: [
               Image.asset(image, width: imageWidth, fit: BoxFit.contain),
@@ -315,6 +318,7 @@ class _KategoriyaKarta extends StatelessWidget {
               const SizedBox(height: 4),
               Text(subtitle,
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: matnYumshoq)),
+              const Spacer(),
               const SizedBox(height: 12),
               Container(
                 width: 40,

@@ -138,6 +138,10 @@ class _ProfilScreenState extends State<ProfilScreen> {
         MaterialPageRoute(builder: (_) => const TayyorScreen()),
         (_) => false,
       );
+    } on PostgrestException catch (e) {
+      _xabar(e.code == '23505'
+          ? 'Bu telefon raqami boshqa hisobga bog\'langan. Boshqa raqam kiriting.'
+          : 'Saqlashda xato: ${e.message}');
     } catch (e) {
       _xabar('Saqlashda xato: $e');
     } finally {
