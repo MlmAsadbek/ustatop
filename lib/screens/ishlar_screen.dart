@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/tema.dart';
+import 'elon_yaratish_screen.dart';
 
 /// Maket: Ishlar tabi. Ochiq e'lonlar; usta ariza yuboradi.
 class IshlarScreen extends StatefulWidget {
@@ -68,7 +69,7 @@ class _IshlarScreenState extends State<IshlarScreen> {
       future: _boshlangich,
       builder: (context, bSnap) {
         final b = bSnap.data;
-        return Column(
+        final body = Column(
           children: [
             Container(
               color: r.karta,
@@ -142,6 +143,26 @@ class _IshlarScreenState extends State<IshlarScreen> {
               ),
             ),
           ],
+        );
+        return Scaffold(
+          backgroundColor: r.fon,
+          floatingActionButton: b?.rol == 'ish_beruvchi'
+              ? FloatingActionButton.extended(
+                  backgroundColor: r.ukk,
+                  foregroundColor: Colors.white,
+                  icon: const Icon(Icons.add),
+                  label: const Text('E\'lon berish'),
+                  onPressed: () async {
+                    final ok = await Navigator.of(context).push<bool>(
+                      MaterialPageRoute(builder: (_) => const ElonYaratishScreen()),
+                    );
+                    if (ok == true && mounted) {
+                      setState(() => _ishlar = _ishlarniOl());
+                    }
+                  },
+                )
+              : null,
+          body: body,
         );
       },
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'kategoriya_screen.dart';
+
 /// Maket: Bosh sahifa (Asosiy tab). Kunduzgi va tungi ranglar maketdan olingan.
 class BoshSahifa extends StatefulWidget {
   const BoshSahifa({super.key});
@@ -56,6 +58,10 @@ class _BoshSahifaState extends State<BoshSahifa> {
         .order('yaratilgan_vaqt', ascending: false)
         .limit(10);
     return List<Map<String, dynamic>>.from(data);
+  }
+
+  void _kategoriya(BuildContext context, bool usta) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => KategoriyaScreen(usta: usta)));
   }
 
   void _tezOrada(BuildContext context) {
@@ -151,7 +157,7 @@ class _BoshSahifaState extends State<BoshSahifa> {
                           matnYumshoq: p.matnYumshoq,
                           tugma: p.tugma,
                           strelka: ukk,
-                          onTap: () => _tezOrada(context),
+                          onTap: () => _kategoriya(context, true),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -166,7 +172,7 @@ class _BoshSahifaState extends State<BoshSahifa> {
                           matnYumshoq: p.matnYumshoq,
                           tugma: p.tugma,
                           strelka: p.ikonka,
-                          onTap: () => _tezOrada(context),
+                          onTap: () => _kategoriya(context, false),
                         ),
                       ),
                     ],
