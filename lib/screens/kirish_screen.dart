@@ -1,17 +1,52 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Maket: Kirish. Google bilan kirish -> /rol (2-qadam, Supabase OAuth).
-class KirishScreen extends StatelessWidget {
+/// Maket: Kirish. Google bilan kirish -> /rol.
+/// Kirish muvaffaqiyatli bo'lsa (signedIn), avtomatik Rol tanlashga o'tadi.
+class KirishScreen extends StatefulWidget {
   const KirishScreen({super.key});
 
-  Future<void> _signInWithGoogle(BuildContext context) async {
-    // Google OAuth: 2-qadamda sozlanadi (Supabase Auth -> Google provider,
-    // redirect URL: ustatop://login-callback).
-    await Supabase.instance.client.auth.signInWithOAuth(
-      OAuthProvider.google,
-      redirectTo: 'ustatop://login-callback',
-    );
+  @override
+  State<KirishScreen> createState() => _KirishScreenState();
+}
+
+class _KirishScreenState extends State<KirishScreen> {
+  StreamSubscription<AuthState>? _sub;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+      if (data.event == AuthChangeEvent.signedIn && mounted) {
+        Navigator.of(context).pushNamedAndRemoveUntil('/rol', (_) => false);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _signInWithGoogle() async {
+    setState(() => _busy = true);
+    try {
+      await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: 'ustatop://login-callback',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Kirishda xato: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -34,9 +69,9 @@ class KirishScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 56,
                 child: OutlinedButton.icon(
-                  onPressed: () => _signInWithGoogle(context),
+                  onPressed: _busy ? null : _signInWithGoogle,
                   icon: const Icon(Icons.g_mobiledata, size: 28),
-                  label: const Text('Google bilan kirish'),
+                  label: Text(_busy ? 'Kutilmoqda...' : 'Google bilan kirish'),
                 ),
               ),
               const SizedBox(height: 16),
