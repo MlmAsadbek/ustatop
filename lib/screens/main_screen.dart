@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'bildirishnomalar_screen.dart';
 import 'bosh_sahifa.dart';
+import 'ishlar_screen.dart';
+import 'profil_tab.dart';
+import 'xabarlar_screen.dart';
 import 'yon_menyu.dart';
 
 /// Maket: Bosh sahifa. Pastki navigatsiya: Asosiy, Ishlar, Profil, Xabar, Bildirish.
@@ -16,11 +20,26 @@ class _MainScreenState extends State<MainScreen> {
 
   static const _titles = ['Asosiy', 'Ishlar', 'Profil', 'Xabar', 'Bildirish'];
 
+  Widget _body() {
+    switch (_tab) {
+      case 1:
+        return const IshlarScreen();
+      case 2:
+        return const ProfilTab();
+      case 3:
+        return const XabarlarScreen();
+      case 4:
+        return const BildirishnomalarScreen();
+      default:
+        return const BoshSahifa();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _tab == 0 ? null : AppBar(title: Text(_titles[_tab])),
-      body: _tab == 0 ? const BoshSahifa() : Center(child: Text(_titles[_tab])), // qolgan tablar keyingi qadamlarda
+      body: _body(),
       drawer: const YonMenyu(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
