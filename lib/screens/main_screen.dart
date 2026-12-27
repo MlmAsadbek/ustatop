@@ -18,7 +18,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_titles[_tab])),
+      appBar: _tab == 0 ? null : AppBar(title: Text(_titles[_tab])),
       body: _tab == 0 ? const BoshSahifa() : Center(child: Text(_titles[_tab])), // qolgan tablar keyingi qadamlarda
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
