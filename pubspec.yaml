@@ -22,4 +22,5 @@ flutter:
     - assets/images/logo.png
     - assets/images/kask.png
     - assets/images/emblema.png
+    - assets/images/kirish_logo.png
   uses-material-design: true

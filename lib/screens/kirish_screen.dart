@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../theme/tema.dart';
+
 /// Maket: Kirish. Google bilan kirish -> /rol.
 /// Kirish muvaffaqiyatli bo'lsa (signedIn), avtomatik Rol tanlashga o'tadi.
 class KirishScreen extends StatefulWidget {
@@ -51,38 +53,104 @@ class _KirishScreenState extends State<KirishScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final r = ranglarOf(context);
     return Scaffold(
+      backgroundColor: r.fon,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
           child: Column(
             children: [
-              const Spacer(),
-              Text('Xush kelibsiz', style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: 12),
-              const Text(
-                'Ustalar va ish beruvchilarni bir joyda toping. Kirish uchun Gmail akkauntingizdan foydalaning.',
-                textAlign: TextAlign.center,
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: 1),
+                      duration: const Duration(milliseconds: 800),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, t, child) => Opacity(
+                        opacity: t,
+                        child: Transform.translate(offset: Offset(0, 28 * (1 - t)), child: child),
+                      ),
+                      child: Image.asset('assets/images/kirish_logo.png', width: 260, height: 260, fit: BoxFit.contain),
+                    ),
+                    const SizedBox(height: 32),
+                    Text('Xush kelibsiz',
+                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: r.matn)),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Ustalar va ish beruvchilarni bir joyda toping. Kirish uchun Gmail akkauntingizdan foydalaning.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 16, height: 1.5, color: r.matnYumshoq),
+                    ),
+                  ],
+                ),
               ),
-              const Spacer(),
               SizedBox(
                 width: double.infinity,
                 height: 56,
-                child: OutlinedButton.icon(
-                  onPressed: _busy ? null : _signInWithGoogle,
-                  icon: const Icon(Icons.g_mobiledata, size: 28),
-                  label: Text(_busy ? 'Kutilmoqda...' : 'Google bilan kirish'),
+                child: Material(
+                  color: r.karta,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: r.ajratgich),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: _busy ? null : _signInWithGoogle,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const _GoogleG(),
+                        const SizedBox(width: 12),
+                        Text(
+                          _busy ? 'Kutilmoqda...' : 'Google bilan kirish',
+                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: r.matn),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
-              const Text(
-                'Davom etish orqali siz Foydalanish shartlari va Maxfiylik siyosatiga rozilik bildirasiz.',
+              const SizedBox(height: 18),
+              Text.rich(
+                TextSpan(
+                  style: TextStyle(fontSize: 13, height: 1.5, color: r.matnYumshoq),
+                  children: [
+                    const TextSpan(text: 'Davom etish orqali siz '),
+                    TextSpan(
+                        text: 'Foydalanish shartlari',
+                        style: TextStyle(color: r.ukk, fontWeight: FontWeight.w600)),
+                    const TextSpan(text: ' va '),
+                    TextSpan(
+                        text: 'Maxfiylik siyosati',
+                        style: TextStyle(color: r.ukk, fontWeight: FontWeight.w600)),
+                    const TextSpan(text: 'ga rozilik bildirasiz.'),
+                  ],
+                ),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Google "G" belgisi (ranglarda), rasm faylisiz.
+class _GoogleG extends StatelessWidget {
+  const _GoogleG();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Text.rich(
+      TextSpan(
+        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+        children: [
+          TextSpan(text: 'G', style: TextStyle(color: Color(0xFF4285F4))),
+        ],
       ),
     );
   }

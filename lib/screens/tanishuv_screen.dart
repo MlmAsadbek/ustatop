@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Maket: Tanishuv 1–3 (animatsiyali slaydlar). Oxirgi slayd -> /kirish.
+import '../theme/tema.dart';
+
+/// Maket: Tanishuv 1–3 (slaydlar, mockup kartalari bilan). Oxirgi slayd -> /kirish.
 class TanishuvScreen extends StatefulWidget {
   const TanishuvScreen({super.key});
 
@@ -12,10 +14,15 @@ class _TanishuvScreenState extends State<TanishuvScreen> {
   final _controller = PageController();
   int _index = 0;
 
-  static const _slides = [
-    ('Ustalar uchun ish', 'Kasbingizni ko\'rsating, portfolio yarating va yangi buyurtmalarni toping.'),
-    ('Ish beruvchilar uchun usta', 'Ishingiz uchun tajribali ustani toping, profilini va sharhlarini ko\'ring.'),
-    ('Ishonch va sharhlar', 'Ish tugagach ikki tomon sharh yozadi. Sharhlar ikkala tomon yozgandan keyin ko\'rinadi.'),
+  static const _sarlavhalar = [
+    'Ustalar uchun ish',
+    'Ish beruvchilar uchun usta',
+    'Ishonch va sharhlar',
+  ];
+  static const _matnlar = [
+    'Kasbingizni ko\'rsating, portfolio yarating va yangi buyurtmalarni toping.',
+    'Ishingiz uchun tajribali ustani toping, profilini va sharhlarini ko\'ring.',
+    'Ish tugagach ikki tomon sharh yozadi. Sharhlar ikkala tomon yozgandan keyin ko\'rinadi.',
   ];
 
   @override
@@ -24,25 +31,32 @@ class _TanishuvScreenState extends State<TanishuvScreen> {
     super.dispose();
   }
 
-  void _next() {
-    if (_index < _slides.length - 1) {
-      _controller.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+  void _kirish() => Navigator.of(context).pushReplacementNamed('/kirish');
+
+  void _keyingi() {
+    if (_index < _sarlavhalar.length - 1) {
+      _controller.nextPage(duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
     } else {
-      Navigator.of(context).pushReplacementNamed('/kirish');
+      _kirish();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final r = ranglarOf(context);
+    final tungi = Theme.of(context).brightness == Brightness.dark;
+    final oxirgi = _index == _sarlavhalar.length - 1;
+
     return Scaffold(
+      backgroundColor: r.fon,
       body: SafeArea(
         child: Column(
           children: [
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () => Navigator.of(context).pushReplacementNamed('/kirish'),
-                child: const Text('O\'tkazib yuborish'),
+                onPressed: _kirish,
+                child: Text('O\'tkazib yuborish', style: TextStyle(color: r.matnYumshoq, fontSize: 15)),
               ),
             ),
             Expanded(
@@ -50,17 +64,13 @@ class _TanishuvScreenState extends State<TanishuvScreen> {
                 controller: _controller,
                 onPageChanged: (i) => setState(() => _index = i),
                 children: [
-                  for (final s in _slides)
-                    Padding(
-                      padding: const EdgeInsets.all(28),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(s.$1, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
-                          const SizedBox(height: 12),
-                          Text(s.$2, textAlign: TextAlign.center),
-                        ],
-                      ),
+                  for (var i = 0; i < _sarlavhalar.length; i++)
+                    _Slayd(
+                      index: i,
+                      tungi: tungi,
+                      r: r,
+                      sarlavha: _sarlavhalar[i],
+                      matn: _matnlar[i],
                     ),
                 ],
               ),
@@ -68,32 +78,328 @@ class _TanishuvScreenState extends State<TanishuvScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                for (var i = 0; i < _slides.length; i++)
-                  Container(
-                    margin: const EdgeInsets.all(4),
+                for (var i = 0; i < _sarlavhalar.length; i++)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
                     width: i == _index ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: i == _index ? Theme.of(context).colorScheme.primary : Colors.grey.shade400,
+                      color: i == _index ? r.ukk : r.ajratgich,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
               ],
             ),
             Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
               child: SizedBox(
                 width: double.infinity,
                 height: 56,
                 child: FilledButton(
-                  onPressed: _next,
-                  child: Text(_index == _slides.length - 1 ? 'Boshlash' : 'Keyingi'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: r.ukk,
+                    foregroundColor: Colors.white,
+                    textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  onPressed: _keyingi,
+                  child: Text(oxirgi ? 'Boshlash' : 'Keyingi'),
                 ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Slayd extends StatelessWidget {
+  const _Slayd({
+    required this.index,
+    required this.tungi,
+    required this.r,
+    required this.sarlavha,
+    required this.matn,
+  });
+
+  final int index;
+  final bool tungi;
+  final Ranglar r;
+  final String sarlavha;
+  final String matn;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey(index),
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 800),
+              curve: Curves.easeOutCubic,
+              builder: (context, t, child) => Opacity(
+                opacity: t,
+                child: Transform.translate(offset: Offset(0, 28 * (1 - t)), child: child),
+              ),
+              child: SizedBox(
+                width: 300,
+                child: switch (index) {
+                  0 => _IshKarta(r: r, tungi: tungi),
+                  1 => _UstaKarta(r: r, tungi: tungi),
+                  _ => _IshonchKarta(r: r, tungi: tungi),
+                },
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(28, 8, 28, 0),
+          child: Column(
+            children: [
+              Text(sarlavha,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: r.matn)),
+              const SizedBox(height: 12),
+              Text(matn,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, height: 1.5, color: r.matnYumshoq)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+}
+
+Color _c(bool tungi, Color light, Color dark) => tungi ? dark : light;
+
+class _Mock extends StatelessWidget {
+  const _Mock({required this.r, required this.tungi, required this.child, this.pill});
+
+  final Ranglar r;
+  final bool tungi;
+  final Widget child;
+  final Widget? pill;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: r.karta,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: tungi ? 0.5 : 0.2), blurRadius: 30, offset: const Offset(0, 14))],
+          ),
+          child: child,
+        ),
+        if (pill != null) Positioned(top: -20, right: -14, left: null, child: pill!),
+      ],
+    );
+  }
+}
+
+Widget _pill(Ranglar r, String matn, Color dot) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: r.karta,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 18, offset: const Offset(0, 8))],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+          const SizedBox(width: 6),
+          Text(matn, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: r.matn)),
+        ],
+      ),
+    );
+
+class _IshKarta extends StatelessWidget {
+  const _IshKarta({required this.r, required this.tungi});
+
+  final Ranglar r;
+  final bool tungi;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Mock(
+      r: r,
+      tungi: tungi,
+      pill: _pill(r, 'Yangi ish', const Color(0xFF16A36A)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: _c(tungi, const Color(0xFFE6EEFD), const Color(0xFF1B2B4D)),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(Icons.build, color: r.ukk, size: 28),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Santexnik: hammom',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: r.matn)),
+                    const SizedBox(height: 3),
+                    Text('Toshkent · Muddat 2 hafta', style: TextStyle(fontSize: 12, color: r.matnYumshoq)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.only(top: 14),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: r.ajratgich))),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('2 000 000 so\'m', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: r.matn)),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  decoration: BoxDecoration(color: r.ukk, borderRadius: BorderRadius.circular(10)),
+                  child: const Text('Ariza yuborish',
+                      style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UstaKarta extends StatelessWidget {
+  const _UstaKarta({required this.r, required this.tungi});
+
+  final Ranglar r;
+  final bool tungi;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Mock(
+      r: r,
+      tungi: tungi,
+      pill: _pill(r, '2 ta yangi ariza', const Color(0xFFF59E0B)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _c(tungi, const Color(0xFFFDF1E1), const Color(0xFF3A2E1C)),
+                  shape: BoxShape.circle,
+                ),
+                child: Text('AK',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _c(tungi, const Color(0xFFB45309), const Color(0xFFE8C48A)))),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Aziz Karimov', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: r.matn)),
+                    const SizedBox(height: 3),
+                    Text('Santexnik · 5 yil tajriba', style: TextStyle(fontSize: 12, color: r.matnYumshoq)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.only(top: 14),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: r.ajratgich))),
+            child: Row(
+              children: [
+                for (var i = 0; i < 5; i++)
+                  const Padding(
+                    padding: EdgeInsets.only(right: 2),
+                    child: Icon(Icons.star, size: 16, color: Color(0xFFF59E0B)),
+                  ),
+                const SizedBox(width: 6),
+                Text('4.8', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: r.matn)),
+                const SizedBox(width: 4),
+                Text('(23 baho)', style: TextStyle(fontSize: 12, color: r.matnYumshoq)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _IshonchKarta extends StatelessWidget {
+  const _IshonchKarta({required this.r, required this.tungi});
+
+  final Ranglar r;
+  final bool tungi;
+
+  @override
+  Widget build(BuildContext context) {
+    final yashil = _c(tungi, const Color(0xFFE3F3EA), const Color(0xFF17352B));
+    return _Mock(
+      r: r,
+      tungi: tungi,
+      pill: _pill(r, 'Ishonch', const Color(0xFF16A36A)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _satr(r, 'Ish beruvchi sharh yozdi', yashil, const Color(0xFF16A36A), Icons.check),
+          const SizedBox(height: 14),
+          _satr(r, 'Usta sharh yozdi', yashil, const Color(0xFF16A36A), Icons.check),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.only(top: 14),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: r.ajratgich))),
+            child: _satr(r, 'Sharhlar ochildi', r.ukk, r.ukk, Icons.lock_open, bold: true, iconColor: Colors.white),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _satr(Ranglar r, String matn, Color fon, Color rang, IconData icon,
+      {bool bold = false, Color? iconColor}) {
+    return Row(
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(color: fon, shape: BoxShape.circle),
+          child: Icon(icon, size: 16, color: iconColor ?? rang),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(matn,
+              style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w700 : FontWeight.w400, color: r.matn)),
+        ),
+      ],
     );
   }
 }
