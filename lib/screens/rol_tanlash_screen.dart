@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'profil_screen.dart';
+
 /// Maket: Rol tanlash. Karta bosilganda o'z profil sahifasiga o'tadi.
 class RolTanlashScreen extends StatelessWidget {
   const RolTanlashScreen({super.key});
@@ -37,9 +39,8 @@ class RolTanlashScreen extends StatelessWidget {
   }
 
   void _go(BuildContext context, String rol) {
-    // Profil to'ldirish ekrani 4-qadamda qo'shiladi (rol parametri bilan).
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Tanlandi: $rol (profil ekrani keyingi qadamda)')),
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => ProfilScreen(rol: rol)),
     );
   }
 }
