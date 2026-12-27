@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'bosh_sahifa.dart';
+
 /// Maket: Bosh sahifa. Pastki navigatsiya: Asosiy, Ishlar, Profil, Xabar, Bildirish.
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -17,7 +19,7 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_titles[_tab])),
-      body: Center(child: Text(_titles[_tab])), // ekran tarkibi keyingi qadamlarda
+      body: _tab == 0 ? const BoshSahifa() : Center(child: Text(_titles[_tab])), // qolgan tablar keyingi qadamlarda
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
