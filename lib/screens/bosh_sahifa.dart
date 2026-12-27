@@ -70,13 +70,15 @@ class _BoshSahifaState extends State<BoshSahifa> {
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28)),
               child: Column(
                 children: [
-                  Container(
-                    height: 170,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: const Color(0xFF0B1A3A), borderRadius: BorderRadius.circular(24)),
-                    child: const Text(
-                      'USTATOP',
-                      style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: 1),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: SizedBox(
+                      height: 170,
+                      width: double.infinity,
+                      child: ColoredBox(
+                        color: const Color(0xFF0B1A3A),
+                        child: Image.asset('assets/images/logo.png', fit: BoxFit.cover),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -88,8 +90,8 @@ class _BoshSahifaState extends State<BoshSahifa> {
                         child: _KategoriyaKarta(
                           title: 'USTALAR',
                           subtitle: 'Profil va portfolio',
-                          icon: Icons.handyman,
-                          iconColor: _ikki,
+                          image: 'assets/images/kask.png',
+                          imageWidth: 96,
                           color: const Color(0xFFE6EEFD),
                           arrowColor: _ikki,
                           onTap: () => _tezOrada(context),
@@ -100,8 +102,8 @@ class _BoshSahifaState extends State<BoshSahifa> {
                         child: _KategoriyaKarta(
                           title: 'ISH BERUVCHILAR',
                           subtitle: 'Obyekt va buyurtmalar',
-                          icon: Icons.apartment,
-                          iconColor: const Color(0xFF7A5A2B),
+                          image: 'assets/images/emblema.png',
+                          imageWidth: 104,
                           color: const Color(0xFFFDF1E1),
                           arrowColor: _matn,
                           onTap: () => _tezOrada(context),
@@ -242,8 +244,8 @@ class _KategoriyaKarta extends StatelessWidget {
   const _KategoriyaKarta({
     required this.title,
     required this.subtitle,
-    required this.icon,
-    required this.iconColor,
+    required this.image,
+    required this.imageWidth,
     required this.color,
     required this.arrowColor,
     required this.onTap,
@@ -251,8 +253,8 @@ class _KategoriyaKarta extends StatelessWidget {
 
   final String title;
   final String subtitle;
-  final IconData icon;
-  final Color iconColor;
+  final String image;
+  final double imageWidth;
   final Color color;
   final Color arrowColor;
   final VoidCallback onTap;
@@ -269,7 +271,7 @@ class _KategoriyaKarta extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 22, 12, 18),
           child: Column(
             children: [
-              Icon(icon, size: 72, color: iconColor),
+              Image.asset(image, width: imageWidth, fit: BoxFit.contain),
               const SizedBox(height: 10),
               Text(title,
                   textAlign: TextAlign.center,
