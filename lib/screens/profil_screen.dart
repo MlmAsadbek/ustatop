@@ -97,12 +97,10 @@ class _ProfilScreenState extends State<ProfilScreen> {
     try {
       final hududId = _tumanId ?? _viloyatId;
 
-      // 1) Asosiy hisob: telefon va rol
-      await _client.from('users').upsert({
-        'id': user.id,
-        'email': user.email,
-        'telefon': _telefon.text.trim(),
-        'rol': widget.rol,
+      // 1) Asosiy hisob: telefon va rol (funksiya orqali, email auth'dan olinadi)
+      await _client.rpc('save_my_user', params: {
+        'p_telefon': _telefon.text.trim(),
+        'p_rol': widget.rol,
       });
 
       // 2) Profil
