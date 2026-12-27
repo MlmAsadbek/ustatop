@@ -50,14 +50,30 @@ class _ProfilScreenState extends State<ProfilScreen> {
     super.dispose();
   }
 
+  bool _yuklanmoqda = true;
+  String? _yuklashXato;
+
   Future<void> _yuklash() async {
-    final v = await _client.from('regions').select('id,nomi').isFilter('ota_hudud_id', null).order('nomi');
-    final k = await _client.from('categories').select('id,nomi').eq('faol', true).order('nomi');
-    if (!mounted) return;
     setState(() {
-      _viloyatlar = List<Map<String, dynamic>>.from(v);
-      _kasblar = List<Map<String, dynamic>>.from(k);
+      _yuklanmoqda = true;
+      _yuklashXato = null;
     });
+    try {
+      final v = await _client.from('regions').select('id,nomi').isFilter('ota_hudud_id', null).order('nomi');
+      final k = await _client.from('categories').select('id,nomi').eq('faol', true).order('nomi');
+      if (!mounted) return;
+      setState(() {
+        _viloyatlar = List<Map<String, dynamic>>.from(v);
+        _kasblar = List<Map<String, dynamic>>.from(k);
+        _yuklanmoqda = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _yuklanmoqda = false;
+        _yuklashXato = 'Ro\'yxatni yuklab bo\'lmadi: $e';
+      });
+    }
   }
 
   Future<List<Map<String, dynamic>>> _tumanlar(String viloyatId) async {
@@ -176,8 +192,18 @@ class _ProfilScreenState extends State<ProfilScreen> {
               validator: _majburiy,
             ),
             const SizedBox(height: 12),
+            if (_yuklashXato != null) ...[
+              Text(_yuklashXato!, style: const TextStyle(color: Colors.redAccent)),
+              TextButton(onPressed: _yuklash, child: const Text('Qayta urinish')),
+            ] else if (!_yuklanmoqda && _viloyatlar.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 8),
+                child: Text('Viloyatlar topilmadi. Supabase\'da 003_seed.sql ishga tushirilganini tekshiring.',
+                    style: TextStyle(color: Colors.redAccent)),
+              ),
             DropdownButtonFormField<String>(
               initialValue: _viloyatId,
+              hint: Text(_yuklanmoqda ? 'Yuklanmoqda...' : 'Viloyatni tanlang'),
               decoration: const InputDecoration(labelText: 'Viloyat'),
               items: [
                 for (final v in _viloyatlar) DropdownMenuItem(value: v['id'] as String, child: Text(v['nomi'] as String)),
