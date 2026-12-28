@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../utils/pul.dart';
+import '../widgets/ish_rasm.dart';
 import 'kategoriya_screen.dart';
 
 /// Maket: Bosh sahifa (Asosiy tab). Kunduzgi va tungi ranglar maketdan olingan.
@@ -53,7 +55,7 @@ class _BoshSahifaState extends State<BoshSahifa> {
   Future<List<Map<String, dynamic>>> _yuklash() async {
     final data = await Supabase.instance.client
         .from('job_posts')
-        .select('id, sarlavha, narx_turi, narx, muddat, regions!hudud_id(nomi)')
+        .select('id, sarlavha, narx_turi, narx, muddat, rasmlar, regions!hudud_id(nomi)')
         .eq('holat', 'ochiq')
         .order('yaratilgan_vaqt', ascending: false)
         .limit(10);
@@ -343,7 +345,7 @@ class _IshKarta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hudud = (ish['regions'] as Map?)?['nomi'] as String?;
-    final narx = ish['narx_turi'] == 'kelishiladi' ? 'Narx kelishiladi' : '${ish['narx']} so\'m';
+    final narx = narxMatni(ish);
     final detail = [
       if (hudud != null) hudud,
       if (ish['muddat'] != null) 'Muddat ${ish['muddat']}',
@@ -356,11 +358,11 @@ class _IshKarta extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
+          IshRasm(
+            urls: List<String>.from(ish['rasmlar'] ?? const []),
             height: 140,
-            color: p.rasmFon,
-            alignment: Alignment.center,
-            child: Text('Rasm yoki video', style: TextStyle(color: p.matnKichik, fontSize: 14)),
+            fon: p.rasmFon,
+            matn: p.matnKichik,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),

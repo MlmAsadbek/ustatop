@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/tema.dart';
@@ -27,6 +28,8 @@ class _ElonYaratishScreenState extends State<ElonYaratishScreen> {
   String? _tumanId;
   bool _kelishiladi = false;
   bool _saqlanmoqda = false;
+  final List<XFile> _media = [];
+  static const _maxFayl = 5;
 
   @override
   void initState() {
@@ -84,7 +87,20 @@ class _ElonYaratishScreenState extends State<ElonYaratishScreen> {
         _xabar('Avval ish beruvchi profilini to\'ldiring');
         return;
       }
+      final rasmlar = <String>[];
+      for (var i = 0; i < _media.length; i++) {
+        final f = _media[i];
+        final ext = f.name.contains('.') ? f.name.split('.').last.toLowerCase() : 'jpg';
+        final yo = '$uid/${DateTime.now().millisecondsSinceEpoch}_$i.$ext';
+        await _client.storage.from('ish-rasmlari').uploadBinary(
+              yo,
+              await f.readAsBytes(),
+              fileOptions: FileOptions(contentType: f.mimeType ?? 'application/octet-stream'),
+            );
+        rasmlar.add(_client.storage.from('ish-rasmlari').getPublicUrl(yo));
+      }
       await _client.from('job_posts').insert({
+        'rasmlar': rasmlar,
         'employer_profile_id': e['id'],
         'category_id': _kasbId,
         'hudud_id': _tumanId ?? _viloyatId,
@@ -105,6 +121,39 @@ class _ElonYaratishScreenState extends State<ElonYaratishScreen> {
   }
 
   String? _majburiy(String? v) => (v == null || v.trim().isEmpty) ? 'Majburiy maydon' : null;
+
+  Future<void> _mediaTanlash() async {
+    if (_media.length >= _maxFayl) return _xabar('Ko\'pi bilan $_maxFayl ta fayl qo\'shish mumkin');
+    final tur = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Rasmlar'),
+              onTap: () => Navigator.pop(ctx, 'rasm'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.videocam_outlined),
+              title: const Text('Video (1 daqiqagacha)'),
+              onTap: () => Navigator.pop(ctx, 'video'),
+            ),
+          ],
+        ),
+      ),
+    );
+    final picker = ImagePicker();
+    final qolgan = _maxFayl - _media.length;
+    if (tur == 'rasm') {
+      final rasmlar = await picker.pickMultiImage(imageQuality: 80, limit: qolgan);
+      if (rasmlar.isNotEmpty) setState(() => _media.addAll(rasmlar.take(qolgan)));
+    } else if (tur == 'video') {
+      final video = await picker.pickVideo(source: ImageSource.gallery, maxDuration: const Duration(minutes: 1));
+      if (video != null) setState(() => _media.add(video));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -189,10 +238,32 @@ class _ElonYaratishScreenState extends State<ElonYaratishScreen> {
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
-              onPressed: () => _xabar('Rasm yuklash keyingi bosqichda qo\'shiladi'),
+              onPressed: _saqlanmoqda ? null : _mediaTanlash,
               icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: const Text('Rasm yoki video qo\'shish'),
+              label: Text(_media.isEmpty
+                  ? 'Rasm yoki video qo\'shish'
+                  : '${_media.length} ta fayl tanlandi (qo\'shish)'),
             ),
+            if (_media.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (var i = 0; i < _media.length; i++)
+                    InputChip(
+                      avatar: Icon(
+                        _media[i].mimeType?.startsWith('video') ?? false
+                            ? Icons.videocam_outlined
+                            : Icons.image_outlined,
+                        size: 18,
+                      ),
+                      label: Text(_media[i].name, overflow: TextOverflow.ellipsis),
+                      onDeleted: _saqlanmoqda ? null : () => setState(() => _media.removeAt(i)),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 24),
             SizedBox(
               height: 56,

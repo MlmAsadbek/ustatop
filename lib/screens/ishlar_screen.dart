@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/tema.dart';
+import '../utils/pul.dart';
 import 'elon_yaratish_screen.dart';
 
 /// Maket: Ishlar tabi. Ochiq e'lonlar; usta ariza yuboradi.
@@ -41,7 +42,7 @@ class _IshlarScreenState extends State<IshlarScreen> {
   Future<List<Map<String, dynamic>>> _ishlarniOl() async {
     final data = await _client
         .from('job_posts')
-        .select('id, sarlavha, tavsif, narx_turi, narx, muddat, holat, regions!hudud_id(nomi), categories!category_id(nomi)')
+        .select('id, sarlavha, tavsif, narx_turi, narx, muddat, holat, rasmlar, regions!hudud_id(nomi), categories!category_id(nomi)')
         .eq('holat', 'ochiq')
         .order('yaratilgan_vaqt', ascending: false)
         .limit(50);
@@ -188,7 +189,7 @@ class _IshKarta extends StatelessWidget {
   Widget build(BuildContext context) {
     final hudud = (ish['regions'] as Map?)?['nomi'] ?? '';
     final kasb = (ish['categories'] as Map?)?['nomi'] ?? '';
-    final narx = ish['narx_turi'] == 'kelishiladi' ? 'Narx kelishiladi' : '${ish['narx']} so\'m';
+    final narx = narxMatni(ish);
     final muddat = ish['muddat'] != null ? ' · Muddat ${ish['muddat']}' : '';
     return Container(
       padding: const EdgeInsets.all(14),

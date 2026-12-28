@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/tema.dart';
+import '../utils/pul.dart';
 import 'profil_tab.dart';
 
 /// Maket: Kategoriya. usta=true: "Qaysi kasbda ishlaysiz?" -> ishlar.
@@ -187,7 +188,7 @@ class KategoriyaIshlari extends StatelessWidget {
             itemBuilder: (context, i) {
               final ish = list[i];
               final hudud = (ish['regions'] as Map?)?['nomi'] ?? '';
-              final narx = ish['narx_turi'] == 'kelishiladi' ? 'Narx kelishiladi' : '${ish['narx']} so\'m';
+              final narx = narxMatni(ish);
               return Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
