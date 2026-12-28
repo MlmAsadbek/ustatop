@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/tema.dart';
+import 'arizalar_screen.dart';
 import 'sozlamalar_screen.dart';
 import 'tanishuv_screen.dart';
 
@@ -49,6 +50,15 @@ class _YonMenyuState extends State<YonMenyu> {
   void _tez(BuildContext context) {
     Scaffold.of(context).closeDrawer();
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Bu bo\'lim tez orada')));
+  }
+
+  /// Usta: o'z arizalari. Ish beruvchi: e'lonlariga kelgan arizalar.
+  Future<void> _arizalar(BuildContext context) async {
+    final nav = Navigator.of(context);
+    Scaffold.of(context).closeDrawer();
+    final p = await _profil;
+    final usta = p['rol'] == 'Usta';
+    nav.push(MaterialPageRoute(builder: (_) => ArizalarScreen(usta: usta)));
   }
 
   void _sozlamalar(BuildContext context) {
@@ -123,8 +133,8 @@ class _YonMenyuState extends State<YonMenyu> {
                   punkt('Reyting va sharhlar', onTap: () => _tez(context)),
                   punkt('Tasdiqlangan hamkorliklar', onTap: () => _tez(context)),
                   Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 6), child: Text('ISHLAR', style: muted)),
-                  punkt('Mening arizalarim', onTap: () => _tez(context)),
-                  punkt('Mening e\'lonlarim', onTap: () => _tez(context)),
+                  punkt('Mening arizalarim', onTap: () => _arizalar(context)),
+                  punkt('Mening e\'lonlarim', onTap: () => _arizalar(context)),
                   Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 6), child: Text('BOSHQA', style: muted)),
                   punkt('Hujjatlar va tasdiqlash', onTap: () => _tez(context)),
                   punkt('Shikoyat qilish', onTap: () => _tez(context)),
