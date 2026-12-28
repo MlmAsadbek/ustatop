@@ -10,6 +10,12 @@ class Ranglar {
     required this.matnYumshoq,
     required this.ajratgich,
     required this.ukk,
+    required this.yashil,
+    required this.yashilFon,
+    required this.xavf,
+    required this.xavfFon,
+    required this.ogoh,
+    required this.ogohFon,
   });
 
   final Color fon;
@@ -18,6 +24,18 @@ class Ranglar {
   final Color matnYumshoq;
   final Color ajratgich;
   final Color ukk;
+
+  /// Muvaffaqiyat (tasdiqlangan, ochiq) va uning fon rangi.
+  final Color yashil;
+  final Color yashilFon;
+
+  /// Xavf (rad etish, o'chirish) va uning fon rangi.
+  final Color xavf;
+  final Color xavfFon;
+
+  /// Ogohlantirish (kutilmoqda, ish beruvchi kartasi) va uning fon rangi.
+  final Color ogoh;
+  final Color ogohFon;
 }
 
 const kunduzgi = Ranglar(
@@ -27,6 +45,12 @@ const kunduzgi = Ranglar(
   matnYumshoq: Color(0xFF5B6678),
   ajratgich: Color(0xFFE3E6EB),
   ukk: Color(0xFF2563EB),
+  yashil: Color(0xFF16A36A),
+  yashilFon: Color(0xFFE3F3EA),
+  xavf: Color(0xFFD93636),
+  xavfFon: Color(0xFFFDECEC),
+  ogoh: Color(0xFFB45309),
+  ogohFon: Color(0xFFFDF1E1),
 );
 
 const tungi = Ranglar(
@@ -36,6 +60,12 @@ const tungi = Ranglar(
   matnYumshoq: Color(0xFF9AA6B8),
   ajratgich: Color(0xFF22304A),
   ukk: Color(0xFF4C8DFF),
+  yashil: Color(0xFF3DD39A),
+  yashilFon: Color(0xFF17352B),
+  xavf: Color(0xFFFF7A7A),
+  xavfFon: Color(0xFF3A1E24),
+  ogoh: Color(0xFFE8C48A),
+  ogohFon: Color(0xFF3A2E1C),
 );
 
 /// Joriy mavzu. Boshlang'ich: kunduzgi (maketdagidek).

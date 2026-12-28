@@ -228,12 +228,12 @@ class _SozlamalarScreenState extends State<SozlamalarScreen> {
                   decoration: BoxDecoration(
                     color: r.karta,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFF3C5C5)),
+                    border: Border.all(color: r.xavfFon),
                   ),
                   child: ListTile(
                     title: const Text('Hisobni o\'chirish',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Color(0xFFD93636), fontWeight: FontWeight.w600)),
+                        style: TextStyle(color: r.xavf, fontWeight: FontWeight.w600)),
                     onTap: () => _xabar('Hisobni o\'chirish keyingi bosqichda qo\'shiladi'),
                   ),
                 ),

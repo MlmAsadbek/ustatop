@@ -210,8 +210,8 @@ class _IshKarta extends StatelessWidget {
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: const Color(0xFFE3F3EA), borderRadius: BorderRadius.circular(999)),
-                child: const Text('Ochiq', style: TextStyle(color: Color(0xFF16A36A), fontSize: 12)),
+                decoration: BoxDecoration(color: r.yashilFon, borderRadius: BorderRadius.circular(999)),
+                child: Text('Ochiq', style: TextStyle(color: r.yashil, fontSize: 12)),
               ),
             ],
           ),

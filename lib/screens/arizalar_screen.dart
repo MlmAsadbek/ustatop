@@ -152,8 +152,8 @@ class _ArizalarScreenState extends State<ArizalarScreen> {
     final narx = a['taklif_narx'] as num?;
     final kutilmoqda = holat == 'kutilmoqda';
     final holatRang = switch (holat) {
-      'qabul_qilingan' => r.ukk,
-      'rad_etilgan' => Colors.redAccent,
+      'qabul_qilingan' => r.yashil,
+      'rad_etilgan' => r.xavf,
       _ => r.matnYumshoq,
     };
 
