@@ -14,20 +14,20 @@ class BoshSahifa extends StatefulWidget {
 /// Mavzuga bog'liq ranglar (kunduzgi / tungi).
 class _P {
   _P(bool tungi)
-      : fon = _c(tungi, const Color(0xFFF3F5FA), const Color(0xFF0B1220)),
-        oqKarta = _c(tungi, Colors.white, const Color(0xFF16213A)),
-        matn = _c(tungi, const Color(0xFF0F1B3D), const Color(0xFFE6EAF2)),
-        matnYumshoq = _c(tungi, const Color(0xFF3B4F8A), const Color(0xFFB7C6EA)),
-        matnKichik = _c(tungi, const Color(0xFF5B6678), const Color(0xFF9AA6B8)),
-        heroFon = const Color(0xFF0B1A3A),
-        platforma = _c(tungi, const Color(0xFFE6EDFD), const Color(0xFF1B2B4D)),
-        usta = _c(tungi, const Color(0xFFE6EEFD), const Color(0xFF1B2B4D)),
-        ish = _c(tungi, const Color(0xFFFDF1E1), const Color(0xFF3A2E1C)),
-        ishonch = _c(tungi, const Color(0xFFE3F3EA), const Color(0xFF17352B)),
-        rasmFon = _c(tungi, const Color(0xFFE3E6EB), const Color(0xFF22304A)),
-        tugma = _c(tungi, Colors.white, const Color(0xFF16213A)),
-        ikonka = _c(tungi, const Color(0xFF273449), const Color(0xFFE6EAF2)),
-        ikonkaFon = _c(tungi, Colors.white, const Color(0xFF16213A));
+      : fon = _c(tungi, const Color(0xFFF3F5FA), const Color(0xFF262C38)),
+        oqKarta = _c(tungi, Colors.white, const Color(0xFF303846)),
+        matn = _c(tungi, const Color(0xFF0F1B3D), const Color(0xFFE4E8EE)),
+        matnYumshoq = _c(tungi, const Color(0xFF3B4F8A), const Color(0xFFC3CDE0)),
+        matnKichik = _c(tungi, const Color(0xFF5B6678), const Color(0xFFAEB7C6)),
+        heroFon = const Color(0xFF1F2530),
+        platforma = _c(tungi, const Color(0xFFE6EDFD), const Color(0xFF3A4456)),
+        usta = _c(tungi, const Color(0xFFE6EEFD), const Color(0xFF3A4456)),
+        ish = _c(tungi, const Color(0xFFFDF1E1), const Color(0xFF443B33)),
+        ishonch = _c(tungi, const Color(0xFFE3F3EA), const Color(0xFF334540)),
+        rasmFon = _c(tungi, const Color(0xFFE3E6EB), const Color(0xFF444D5E)),
+        tugma = _c(tungi, Colors.white, const Color(0xFF303846)),
+        ikonka = _c(tungi, const Color(0xFF273449), const Color(0xFFE4E8EE)),
+        ikonkaFon = _c(tungi, Colors.white, const Color(0xFF303846));
 
   static Color _c(bool t, Color light, Color dark) => t ? dark : light;
 
@@ -74,7 +74,7 @@ class _BoshSahifaState extends State<BoshSahifa> {
   Widget build(BuildContext context) {
     final tungi = Theme.of(context).brightness == Brightness.dark;
     final p = _P(tungi);
-    final ukk = tungi ? const Color(0xFF4C8DFF) : const Color(0xFF2563EB);
+    final ukk = tungi ? const Color(0xFF8DB4F5) : const Color(0xFF2563EB);
 
     return Container(
       color: p.fon,

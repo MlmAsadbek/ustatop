@@ -54,18 +54,18 @@ const kunduzgi = Ranglar(
 );
 
 const tungi = Ranglar(
-  fon: Color(0xFF0B1220),
-  karta: Color(0xFF16213A),
-  matn: Color(0xFFE6EAF2),
-  matnYumshoq: Color(0xFF9AA6B8),
-  ajratgich: Color(0xFF22304A),
-  ukk: Color(0xFF4C8DFF),
-  yashil: Color(0xFF3DD39A),
-  yashilFon: Color(0xFF17352B),
-  xavf: Color(0xFFFF7A7A),
-  xavfFon: Color(0xFF3A1E24),
-  ogoh: Color(0xFFE8C48A),
-  ogohFon: Color(0xFF3A2E1C),
+  fon: Color(0xFF262C38),
+  karta: Color(0xFF303846),
+  matn: Color(0xFFE4E8EE),
+  matnYumshoq: Color(0xFFAEB7C6),
+  ajratgich: Color(0xFF444D5E),
+  ukk: Color(0xFF8DB4F5),
+  yashil: Color(0xFF7CC9A8),
+  yashilFon: Color(0xFF334540),
+  xavf: Color(0xFFE88A8A),
+  xavfFon: Color(0xFF4A3436),
+  ogoh: Color(0xFFEBCB98),
+  ogohFon: Color(0xFF443B33),
 );
 
 /// Joriy mavzu. Boshlang'ich: kunduzgi (maketdagidek).
