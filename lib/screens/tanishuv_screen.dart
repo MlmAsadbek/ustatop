@@ -52,12 +52,19 @@ class _TanishuvScreenState extends State<TanishuvScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _kirish,
-                child: Text('O\'tkazib yuborish', style: TextStyle(color: r.matnYumshoq, fontSize: 15)),
-              ),
+            Row(
+              children: [
+                IconButton(
+                  tooltip: tungi ? 'Kunduzgi rejim' : 'Tungi rejim',
+                  onPressed: () => temaniSaqlash(tungi ? ThemeMode.light : ThemeMode.dark),
+                  icon: Icon(tungi ? Icons.light_mode_outlined : Icons.dark_mode_outlined, color: r.matnYumshoq),
+                ),
+                const Spacer(),
+                TextButton(
+                  onPressed: _kirish,
+                  child: Text('O\'tkazib yuborish', style: TextStyle(color: r.matnYumshoq, fontSize: 15)),
+                ),
+              ],
             ),
             Expanded(
               child: PageView(
