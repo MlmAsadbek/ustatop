@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/tema.dart';
 import 'arizalar_screen.dart';
+import 'portfolio_screen.dart';
 import 'sozlamalar_screen.dart';
 import 'tanishuv_screen.dart';
 
@@ -59,6 +60,18 @@ class _YonMenyuState extends State<YonMenyu> {
     final p = await _profil;
     final usta = p['rol'] == 'Usta';
     nav.push(MaterialPageRoute(builder: (_) => ArizalarScreen(usta: usta)));
+  }
+
+  Future<void> _portfolio(BuildContext context) async {
+    final nav = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    Scaffold.of(context).closeDrawer();
+    final p = await _profil;
+    if (p['rol'] != 'Usta') {
+      messenger.showSnackBar(const SnackBar(content: Text("Portfolio faqat ustalar uchun")));
+      return;
+    }
+    nav.push(MaterialPageRoute(builder: (_) => const PortfolioScreen()));
   }
 
   void _sozlamalar(BuildContext context) {
@@ -129,7 +142,7 @@ class _YonMenyuState extends State<YonMenyu> {
                 children: [
                   Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 6), child: Text('PROFIL', style: muted)),
                   punkt('Profilim', onTap: () => _tez(context)),
-                  punkt('Portfolio', onTap: () => _tez(context)),
+                  punkt('Portfolio', onTap: () => _portfolio(context)),
                   punkt('Reyting va sharhlar', onTap: () => _tez(context)),
                   punkt('Tasdiqlangan hamkorliklar', onTap: () => _tez(context)),
                   Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 6), child: Text('ISHLAR', style: muted)),
