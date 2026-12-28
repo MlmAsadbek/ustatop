@@ -142,7 +142,12 @@ class _Slayd extends StatelessWidget {
     return Column(
       children: [
         Expanded(
-          child: Center(
+          child: ClipRect(
+            child: Stack(
+              children: [
+                const Positioned(top: -100, left: -60, child: _Blob(size: 250, color: Color(0xFF16A36A))),
+                const Positioned(bottom: -120, right: -70, child: _Blob(size: 230, color: Color(0xFF2563EB))),
+                Center(
             child: TweenAnimationBuilder<double>(
               key: ValueKey(index),
               tween: Tween(begin: 0, end: 1),
@@ -160,6 +165,9 @@ class _Slayd extends StatelessWidget {
                   _ => _IshonchKarta(r: r, tungi: tungi),
                 },
               ),
+            ),
+          ),
+              ],
             ),
           ),
         ),
@@ -186,12 +194,13 @@ class _Slayd extends StatelessWidget {
 Color _c(bool tungi, Color light, Color dark) => tungi ? dark : light;
 
 class _Mock extends StatelessWidget {
-  const _Mock({required this.r, required this.tungi, required this.child, this.pill});
+  const _Mock({required this.r, required this.tungi, required this.child, this.pill, this.pillSolda = false});
 
   final Ranglar r;
   final bool tungi;
   final Widget child;
   final Widget? pill;
+  final bool pillSolda;
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +216,13 @@ class _Mock extends StatelessWidget {
           ),
           child: child,
         ),
-        if (pill != null) Positioned(top: -20, right: -14, left: null, child: pill!),
+        if (pill != null)
+          Positioned(
+            top: -22,
+            left: pillSolda ? -12 : null,
+            right: pillSolda ? null : -14,
+            child: pill!,
+          ),
       ],
     );
   }
@@ -372,19 +387,29 @@ class _IshonchKarta extends StatelessWidget {
     return _Mock(
       r: r,
       tungi: tungi,
-      pill: _pill(r, 'Ishonch', const Color(0xFF16A36A)),
+      pillSolda: true,
+      pill: _FloatingPill(child: _ishonchPill(r)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _satr(r, 'Ish beruvchi sharh yozdi', yashil, const Color(0xFF16A36A), Icons.check),
+          _Reveal(
+            delay: const Duration(milliseconds: 300),
+            child: _satr(r, 'Ish beruvchi sharh yozdi', yashil, const Color(0xFF16A36A), Icons.check),
+          ),
           const SizedBox(height: 14),
-          _satr(r, 'Usta sharh yozdi', yashil, const Color(0xFF16A36A), Icons.check),
+          _Reveal(
+            delay: const Duration(milliseconds: 600),
+            child: _satr(r, 'Usta sharh yozdi', yashil, const Color(0xFF16A36A), Icons.check),
+          ),
           const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.only(top: 14),
-            decoration: BoxDecoration(border: Border(top: BorderSide(color: r.ajratgich))),
-            child: _satr(r, 'Sharhlar ochildi', r.ukk, r.ukk, Icons.lock_open, bold: true, iconColor: Colors.white),
+          _Reveal(
+            delay: const Duration(milliseconds: 900),
+            child: Container(
+              padding: const EdgeInsets.only(top: 14),
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: r.ajratgich))),
+              child: _satr(r, 'Sharhlar ochildi', r.ukk, r.ukk, Icons.lock_outline, bold: true, iconColor: Colors.white),
+            ),
           ),
         ],
       ),
@@ -407,6 +432,134 @@ class _IshonchKarta extends StatelessWidget {
               style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w700 : FontWeight.w400, color: r.matn)),
         ),
       ],
+    );
+  }
+}
+
+Widget _ishonchPill(Ranglar r) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: r.karta,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 18, offset: const Offset(0, 8))],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.shield_outlined, size: 14, color: Color(0xFF16A36A)),
+          const SizedBox(width: 6),
+          Text('Ishonch', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: r.matn)),
+        ],
+      ),
+    );
+
+/// Yuqoriga-pastga suzib yuradigan belgi (maketdagi "float" animatsiyasi).
+class _FloatingPill extends StatefulWidget {
+  const _FloatingPill({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FloatingPill> createState() => _FloatingPillState();
+}
+
+class _FloatingPillState extends State<_FloatingPill> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, -8 * Curves.easeInOut.transform(_c.value)),
+        child: child,
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+/// Ketma-ket paydo bo'lish animatsiyasi (maketdagi "rise" + kechikish).
+class _Reveal extends StatefulWidget {
+  const _Reveal({required this.delay, required this.child});
+
+  final Duration delay;
+  final Widget child;
+
+  @override
+  State<_Reveal> createState() => _RevealState();
+}
+
+class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(widget.delay, () {
+      if (mounted) _c.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final t = Curves.easeOutCubic.transform(_c.value);
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(offset: Offset(0, 16 * (1 - t)), child: child),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+/// Fondagi yumshoq doira (maketdagi "fadeIn" fon elementlari).
+class _Blob extends StatefulWidget {
+  const _Blob({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  State<_Blob> createState() => _BlobState();
+}
+
+class _BlobState extends State<_Blob> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))
+    ..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _c,
+      child: Container(
+        width: widget.size,
+        height: widget.size,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color.withValues(alpha: 0.12)),
+      ),
     );
   }
 }
