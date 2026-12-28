@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/tema.dart';
 import '../utils/pul.dart';
+import '../widgets/ish_rasm.dart';
 import 'elon_yaratish_screen.dart';
 
 /// Maket: Ishlar tabi. Ochiq e'lonlar; usta ariza yuboradi.
@@ -191,14 +192,22 @@ class _IshKarta extends StatelessWidget {
     final kasb = (ish['categories'] as Map?)?['nomi'] ?? '';
     final narx = narxMatni(ish);
     final muddat = ish['muddat'] != null ? ' · Muddat ${ish['muddat']}' : '';
+    final rasmlar = List<String>.from(ish['rasmlar'] ?? const []);
     return Container(
-      padding: const EdgeInsets.all(14),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: r.karta,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: r.ajratgich),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (rasmlar.isNotEmpty)
+            IshRasm(urls: rasmlar, height: 160, fon: r.ajratgich, matn: r.matnYumshoq),
+          Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -232,6 +241,9 @@ class _IshKarta extends StatelessWidget {
               ),
             ),
           ],
+        ],
+          ),
+          ),
         ],
       ),
     );
