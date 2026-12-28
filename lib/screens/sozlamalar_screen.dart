@@ -231,7 +231,7 @@ class _SozlamalarScreenState extends State<SozlamalarScreen> {
                     border: Border.all(color: r.xavfFon),
                   ),
                   child: ListTile(
-                    title: const Text('Hisobni o\'chirish',
+                    title: Text('Hisobni o\'chirish',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: r.xavf, fontWeight: FontWeight.w600)),
                     onTap: () => _xabar('Hisobni o\'chirish keyingi bosqichda qo\'shiladi'),
