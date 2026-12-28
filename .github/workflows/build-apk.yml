@@ -23,6 +23,9 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Ilova ikonkasini o'rnatish
+        run: dart run flutter_launcher_icons
+
       - name: APK yig'ish
         run: >
           flutter build apk --release
