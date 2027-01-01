@@ -53,6 +53,7 @@ class _ProfilTabState extends State<ProfilTab> {
         ].join(' · '),
         'bio': m?['bio'],
         'reyting': m?['reyting_ball'],
+        'master_id': m?['id'],
       };
     }
     if (rol == 'ish_beruvchi') {
@@ -208,7 +209,7 @@ class _ProfilTabState extends State<ProfilTab> {
                   children: [
                     Text('Bajargan ishlari', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: r.matn)),
                     const SizedBox(height: 6),
-                    Text('Hali ishlar qo\'shilmagan', style: TextStyle(fontSize: 14, color: r.matnYumshoq)),
+                    _PortfolioRoyxati(masterId: p['master_id'] as String?, r: r),
                   ],
                 ),
               ),
@@ -282,6 +283,91 @@ class _Karta extends StatelessWidget {
         border: Border.all(color: r.ajratgich),
       ),
       child: child,
+    );
+  }
+}
+
+/// Ustaning portfolio elementlari (ko'rish rejimi). Ish beruvchi ham ko'radi.
+class _PortfolioRoyxati extends StatelessWidget {
+  const _PortfolioRoyxati({required this.masterId, required this.r});
+
+  final String? masterId;
+  final Ranglar r;
+
+  Future<List<Map<String, dynamic>>> _yuklash() async {
+    if (masterId == null) return [];
+    final data = await Supabase.instance.client
+        .from('portfolio_items')
+        .select('id, sarlavha, tavsif, portfolio_images(fayl_manzili, tartib_raqami)')
+        .eq('master_profile_id', masterId!)
+        .order('yaratilgan_vaqt', ascending: false);
+    return List<Map<String, dynamic>>.from(data);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _yuklash(),
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final royxat = snap.data ?? const [];
+        if (royxat.isEmpty) {
+          return Text('Hali ishlar qo\'shilmagan', style: TextStyle(fontSize: 14, color: r.matnYumshoq));
+        }
+        return Column(
+          children: [
+            for (final it in royxat)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: SizedBox(
+                        width: 64,
+                        height: 64,
+                        child: _birinchiRasm(it),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(it['sarlavha'] as String,
+                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: r.matn)),
+                          if ((it['tavsif'] as String?)?.isNotEmpty ?? false)
+                            Text(it['tavsif'] as String,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 13, color: r.matnYumshoq)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _birinchiRasm(Map<String, dynamic> it) {
+    final rasmlar = List<Map<String, dynamic>>.from(it['portfolio_images'] ?? const [])
+      ..sort((a, b) => (a['tartib_raqami'] as int).compareTo(b['tartib_raqami'] as int));
+    if (rasmlar.isEmpty) {
+      return Container(color: r.ajratgich, child: Icon(Icons.image_outlined, color: r.matnYumshoq));
+    }
+    return Image.network(
+      rasmlar.first['fayl_manzili'] as String,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Container(color: r.ajratgich),
     );
   }
 }
